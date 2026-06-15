@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Encryptor Pro - Secure File Encryption & Decryption</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SecureVault</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="encrypt">
+                    <i class="fas fa-lock"></i>
+                    <span>Encrypt / Decrypt</span>
+                </a>
+                <a href="#" class="nav-item" data-section="batch">
+                    <i class="fas fa-folder"></i>
+                    <span>Batch Processing</span>
+                </a>
+                <a href="#" class="nav-item" data-section="history">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                    <span class="badge" id="historyBadge">0</span>
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item" data-section="help">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help & About</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="security-status">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Secure Connection</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <h1 class="page-title">File Encryption & Decryption</h1>
+                <div class="header-actions">
+                    <button class="icon-btn" id="themeToggle" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Encrypt/Decrypt Section -->
+            <section class="content-section active" id="section-encrypt">
+                <div class="card-grid">
+                    <!-- Main Operation Card -->
+                    <div class="card main-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-exchange-alt"></i>
+                                Select Operation
+                            </h2>
+                        </div>
+
+                        <div class="mode-toggle">
+                            <button class="toggle-btn active" data-mode="encrypt">
+                                <i class="fas fa-lock"></i>
+                                <div class="btn-content">
+                                    <span class="btn-title">Encrypt</span>
+                                    <span class="btn-desc">Protect your files</span>
+                                </div>
+                            </button>
+                            <button class="toggle-btn" data-mode="decrypt">
+                                <i class="fas fa-lock-open"></i>
+                                <div class="btn-content">
+                                    <span class="btn-title">Decrypt</span>
+                                    <span class="btn-desc">Restore your files</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-content">
+                                <div class="upload-icon-wrap">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <p class="upload-text">Drag & drop your file here</p>
+                                <p class="upload-subtext">or click to browse (max 100MB)</p>
+                                <input type="file" id="fileInput" hidden>
+                            </div>
+                            <div class="file-info" id="fileInfo" style="display: none;">
+                                <div class="file-preview">
+                                    <div class="file-icon-large" id="fileIcon">
+                                        <i class="fas fa-file"></i>
+                                    </div>
+                                    <div class="file-details">
+                                        <p class="file-name" id="fileName"></p>
+                                        <div class="file-meta-row">
+                                            <span class="file-size" id="fileSize"></span>
+                                            <span class="file-type" id="fileType"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="file-checksums" id="fileChecksums">
+                                    <div class="checksum-item">
+                                        <span class="checksum-label">MD5:</span>
+                                        <span class="checksum-value" id="md5Hash">Calculating...</span>
+                                        <button class="copy-btn" data-target="md5Hash" title="Copy">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="checksum-item">
+                                        <span class="checksum-label">SHA-256:</span>
+                                        <span class="checksum-value" id="sha256Hash">Calculating...</span>
+                                        <button class="copy-btn" data-target="sha256Hash" title="Copy">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button class="remove-file" id="removeFile">
+                                    <i class="fas fa-trash-alt"></i>
+                                    <span>Remove file</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Options Card -->
+                    <div class="card options-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-sliders-h"></i>
+                                Encryption Options
+                            </h2>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Encryption Algorithm</label>
+                            <div class="select-wrapper">
+                                <select id="algorithmSelect" class="form-select">
+                                    <option value="AES-256-CBC">AES-256-CBC (Recommended)</option>
+                                    <option value="AES-256-GCM">AES-256-GCM (Authenticated)</option>
+                                    <option value="ChaCha20-Poly1305">ChaCha20-Poly1305 (Modern)</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <p class="form-hint" id="algorithmHint">Industry standard cipher with PKCS7 padding</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Authentication Method</label>
+                            <div class="auth-options">
+                                <label class="radio-label active">
+                                    <input type="radio" name="authMethod" value="password" checked>
+                                    <span class="radio-custom"></span>
+                                    <div class="radio-content">
+                                        <i class="fas fa-key"></i>
+                                        <div>
+                                            <span class="radio-title">Password Only</span>
+                                            <span class="radio-desc">Use a secure password</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="authMethod" value="keyfile">
+                                    <span class="radio-custom"></span>
+                                    <div class="radio-content">
+                                        <i class="fas fa-file-code"></i>
+                                        <div>
+                                            <span class="radio-title">Key File</span>
+                                            <span class="radio-desc">Use a file as additional key</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="authMethod" value="both">
+                                    <span class="radio-custom"></span>
+                                    <div class="radio-content">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <div>
+                                            <span class="radio-title">Password + Key File</span>
+                                            <span class="radio-desc">Maximum security</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group keyfile-group" id="keyfileGroup" style="display: none;">
+                            <label class="form-label">Key File</label>
+                            <div class="keyfile-upload" id="keyfileUpload">
+                                <i class="fas fa-file-upload"></i>
+                                <span class="keyfile-text">Select key file</span>
+                                <input type="file" id="keyfileInput" hidden>
+                            </div>
+                            <div class="keyfile-info" id="keyfileInfo" style="display: none;">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="keyfileName"></span>
+                                <button class="remove-keyfile" id="removeKeyfile">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Card -->
+                    <div class="card password-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-key"></i>
+                                Security Key
+                            </h2>
+                            <button class="btn-link" id="generatePasswordBtn">
+                                <i class="fas fa-magic"></i>
+                                Generate Strong Password
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="password">Password</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="password" class="password-input" placeholder="Enter a strong password (min 8 characters)">
+                                <div class="password-actions">
+                                    <button class="password-toggle" id="passwordToggle" title="Show/Hide">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="password-generate" id="quickGenerate" title="Quick Generate">
+                                        <i class="fas fa-dice"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="password-strength" id="passwordStrength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strengthFill"></div>
+                                </div>
+                                <div class="strength-info">
+                                    <span class="strength-text" id="strengthText"></span>
+                                    <span class="strength-score" id="strengthScore">0/6</span>
+                                </div>
+                                <div class="strength-requirements" id="strengthRequirements">
+                                    <div class="req-item" data-req="length">
+                                        <i class="far fa-circle"></i>
+                                        <span>At least 8 characters</span>
+                                    </div>
+                                    <div class="req-item" data-req="lowercase">
+                                        <i class="far fa-circle"></i>
+                                        <span>Lowercase letters</span>
+                                    </div>
+                                    <div class="req-item" data-req="uppercase">
+                                        <i class="far fa-circle"></i>
+                                        <span>Uppercase letters</span>
+                                    </div>
+                                    <div class="req-item" data-req="numbers">
+                                        <i class="far fa-circle"></i>
+                                        <span>Numbers</span>
+                                    </div>
+                                    <div class="req-item" data-req="special">
+                                        <i class="far fa-circle"></i>
+                                        <span>Special characters</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group confirm-password-group" id="confirmPasswordGroup">
+                            <label class="form-label" for="confirmPassword">Confirm Password</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="confirmPassword" class="password-input" placeholder="Re-enter your password">
+                                <div class="password-match" id="passwordMatch">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                            </div>
+                            <p class="form-error" id="passwordError" style="display: none;">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Passwords do not match
+                            </p>
+                        </div>
+
+                        <button class="action-btn" id="actionBtn" disabled>
+                            <span class="btn-text">Encrypt File</span>
+                            <i class="fas fa-arrow-right btn-icon"></i>
+                            <div class="btn-loader">
+                                <div class="spinner"></div>
+                            </div>
+                        </button>
+
+                        <div class="progress-section" id="progressSection" style="display: none;">
+                            <div class="progress-header">
+                                <span class="progress-label">Processing...</span>
+                                <span class="progress-percent" id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <p class="progress-text" id="progressText">Initializing...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Batch Processing Section -->
+            <section class="content-section" id="section-batch">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-folder-open"></i>
+                            Batch File Processing
+                        </h2>
+                        <p class="card-subtitle">Encrypt or decrypt multiple files at once</p>
+                    </div>
+
+                    <div class="batch-upload-area" id="batchUploadArea">
+                        <div class="batch-upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p class="upload-text">Drop multiple files here</p>
+                            <p class="upload-subtext">or click to select files</p>
+                            <input type="file" id="batchFileInput" multiple hidden>
+                        </div>
+                    </div>
+
+                    <div class="batch-file-list" id="batchFileList" style="display: none;">
+                        <div class="batch-header">
+                            <span class="batch-count" id="batchCount">0 files selected</span>
+                            <button class="btn-link" id="clearBatch">
+                                <i class="fas fa-trash"></i>
+                                Clear all
+                            </button>
+                        </div>
+                        <div class="batch-files" id="batchFiles"></div>
+                    </div>
+
+                    <div class="batch-options" id="batchOptions" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Operation</label>
+                                <div class="select-wrapper">
+                                    <select id="batchMode" class="form-select">
+                                        <option value="encrypt">Encrypt all files</option>
+                                        <option value="decrypt">Decrypt all files</option>
+                                    </select>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Algorithm</label>
+                                <div class="select-wrapper">
+                                    <select id="batchAlgorithm" class="form-select">
+                                        <option value="AES-256-CBC">AES-256-CBC</option>
+                                        <option value="AES-256-GCM">AES-256-GCM</option>
+                                        <option value="ChaCha20-Poly1305">ChaCha20-Poly1305</option>
+                                    </select>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Password for all files</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="batchPassword" class="password-input" placeholder="Enter password">
+                                <button class="password-toggle" id="batchPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="batch-actions">
+                            <button class="action-btn" id="batchActionBtn" disabled>
+                                <span class="btn-text">Process All Files</span>
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="batch-progress" id="batchProgress" style="display: none;">
+                        <div class="batch-progress-header">
+                            <span id="batchProgressText">Processing file 1 of 5...</span>
+                            <span id="batchProgressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="batchProgressFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="content-section" id="section-history">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-history"></i>
+                            Operation History
+                        </h2>
+                        <div class="header-actions">
+                            <button class="btn-link" id="clearHistory">
+                                <i class="fas fa-trash"></i>
+                                Clear History
+                            </button>
+                        </div>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <p>No operations yet</p>
+                            <span>Your encryption and decryption history will appear here</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="content-section" id="section-settings">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-cog"></i>
+                                General Settings
+                            </h2>
+                        </div>
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Dark Mode</span>
+                                    <span class="setting-desc">Use dark theme throughout the app</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="darkModeToggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Auto-download</span>
+                                    <span class="setting-desc">Automatically download files after processing</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autoDownloadToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Keep History</span>
+                                    <span class="setting-desc">Save operation history (session only)</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="keepHistoryToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-shield-alt"></i>
+                                Security Settings
+                            </h2>
+                        </div>
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Default Algorithm</span>
+                                    <span class="setting-desc">Select your preferred encryption method</span>
+                                </div>
+                                <div class="select-wrapper small">
+                                    <select id="defaultAlgorithm" class="form-select">
+                                        <option value="AES-256-CBC">AES-256-CBC</option>
+                                        <option value="AES-256-GCM">AES-256-GCM</option>
+                                        <option value="ChaCha20-Poly1305">ChaCha20-Poly1305</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Password Requirements</span>
+                                    <span class="setting-desc">Require strong passwords (12+ chars)</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="strictPasswordToggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Verify Checksums</span>
+                                    <span class="setting-desc">Calculate and display file hashes</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="checksumToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-magic"></i>
+                                Password Generator Settings
+                            </h2>
+                        </div>
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Password Length</span>
+                                    <span class="setting-desc" id="passwordLengthValue">16 characters</span>
+                                </div>
+                                <input type="range" id="passwordLength" class="slider" min="8" max="64" value="16">
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Include Uppercase</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="includeUppercase" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Include Numbers</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="includeNumbers" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-name">Include Special Characters</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="includeSpecial" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Help & About Section -->
+            <section class="content-section" id="section-help">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-info-circle"></i>
+                                About SecureVault
+                            </h2>
+                        </div>
+                        <div class="about-content">
+                            <div class="about-logo">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>SecureVault File Encryptor</span>
+                            </div>
+                            <p class="about-description">
+                                A comprehensive file encryption tool that provides military-grade security 
+                                for your sensitive files. Built with modern encryption standards and 
+                                designed for ease of use.
+                            </p>
+                            <div class="about-version">
+                                <span>Version 2.0.0</span>
+                                <span class="badge success">Latest</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-lock"></i>
+                                Security Features
+                            </h2>
+                        </div>
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <span class="feature-title">AES-256 Encryption</span>
+                                    <span class="feature-desc">Military-grade symmetric encryption</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <span class="feature-title">PBKDF2 Key Derivation</span>
+                                    <span class="feature-desc">100,000 iterations for password hashing</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <span class="feature-title">Gzip Compression</span>
+                                    <span class="feature-desc">Files are compressed before encryption</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <span class="feature-title">Client-Side Processing</span>
+                                    <span class="feature-desc">Files never leave your browser</span>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <span class="feature-title">Random IV & Salt</span>
+                                    <span class="feature-desc">Unique for every encryption operation</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-question-circle"></i>
+                                How to Use
+                            </h2>
+                        </div>
+                        <div class="help-steps">
+                            <div class="help-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <span class="step-title">Select Operation</span>
+                                    <span class="step-desc">Choose Encrypt or Decrypt mode</span>
+                                </div>
+                            </div>
+                            <div class="help-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <span class="step-title">Upload File</span>
+                                    <span class="step-desc">Drag & drop or click to select</span>
+                                </div>
+                            </div>
+                            <div class="help-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <span class="step-title">Choose Options</span>
+                                    <span class="step-desc">Select algorithm and authentication</span>
+                                </div>
+                            </div>
+                            <div class="help-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <span class="step-title">Set Password</span>
+                                    <span class="step-desc">Use a strong, memorable password</span>
+                                </div>
+                            </div>
+                            <div class="help-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <span class="step-title">Process & Download</span>
+                                    <span class="step-desc">Click the button and save your file</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Important Notes
+                            </h2>
+                        </div>
+                        <div class="notes-list">
+                            <div class="note-item warning">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <p><strong>Password Recovery:</strong> There is no way to recover your files if you forget the password. Store it securely!</p>
+                            </div>
+                            <div class="note-item info">
+                                <i class="fas fa-info-circle"></i>
+                                <p><strong>File Extension:</strong> Encrypted files have .enc extension. Keep original filenames for organization.</p>
+                            </div>
+                            <div class="note-item info">
+                                <i class="fas fa-info-circle"></i>
+                                <p><strong>Key Files:</strong> When using a key file, you must use the same file for decryption.</p>
+                            </div>
+                            <div class="note-item success">
+                                <i class="fas fa-check-circle"></i>
+                                <p><strong>Privacy:</strong> All processing happens in your browser. Files are never uploaded to any server.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Password Generator Modal -->
+    <div class="modal" id="passwordGeneratorModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-magic"></i> Password Generator</h3>
+                <button class="modal-close" id="closePasswordModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="generated-password" id="generatedPassword"></div>
+                <div class="password-options">
+                    <div class="option-row">
+                        <label>Length: <span id="modalPasswordLengthValue">16</span></label>
+                        <input type="range" id="modalPasswordLength" min="8" max="64" value="16">
+                    </div>
+                    <div class="option-checkboxes">
+                        <label><input type="checkbox" id="modalIncludeUppercase" checked> Uppercase (A-Z)</label>
+                        <label><input type="checkbox" id="modalIncludeLowercase" checked> Lowercase (a-z)</label>
+                        <label><input type="checkbox" id="modalIncludeNumbers" checked> Numbers (0-9)</label>
+                        <label><input type="checkbox" id="modalIncludeSpecial" checked> Special (!@#$...)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="regeneratePassword">
+                    <i class="fas fa-redo"></i> Generate New
+                </button>
+                <button class="btn-primary" id="usePassword">
+                    <i class="fas fa-check"></i> Use This Password
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.0.4/pako.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
